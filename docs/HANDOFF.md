@@ -1,8 +1,8 @@
 # GIR — Release Candidate Handoff
 
-**Version:** 0.1.0-RC1 (local tag `v0.1.0-rc1`, applied after final gate sign-off)  
+**Version:** 0.1.0-RC1 (annotated local tag `v0.1.0-rc1` at commit `aafd8d2f09bc1e18fa7cccb9a8cd81c03a59bf92`)  
 **Date:** 2026-11-20  
-**Status:** Source RC ready for owner review. **Not published, not deployed, no real keys, no real user data.**
+**Status:** Source RC accepted by independent verifier (`docs/evidence/verifier-final-report.md`, final closure addendum: PASS). **Not published, not deployed, no real keys, no real user data.**
 
 ---
 
@@ -117,7 +117,7 @@ npm run backup:purge-user -- <archive>.girbackup <userId> --confirm
 | Encrypted backup/restore/purge | `docs/evidence/backup-restore.log` |
 | Secret-pattern scan | `docs/evidence/secret-scan.log` |
 | Dependency audit | `docs/evidence/audit.log` |
-| Independent verifier re-check | `docs/evidence/verifier-final-report.md` |
+| Independent verifier re-check + final closure addendum (PASS) | `docs/evidence/verifier-final-report.md` |
 
 ---
 

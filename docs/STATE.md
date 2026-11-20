@@ -4,7 +4,7 @@ Updated at each slice heartbeat. Claims without evidence under `docs/evidence/` 
 
 ## Current phase
 
-Phase 5 — Release Candidate. Source RC is complete; the independent verifier re-check and local `v0.1.0-rc1` tag are being finalised. No publication, deployment or real-user testing was performed.
+Phase 5 — Release Candidate delivered. Source RC is complete, independently verified PASS, and tagged locally as `v0.1.0-rc1` at `aafd8d2f09bc1e18fa7cccb9a8cd81c03a59bf92`. No publication, deployment or real-user testing was performed.
 
 ## Slice in progress
 
@@ -39,7 +39,11 @@ Applied all verifier/security fixes; added regression tests, encrypted backup li
 
 ## Heartbeat — 2026-11-20 18:00 local
 
-Independent verifier returned PASS with four pre-tag conditions. Implemented spend-denial audit events plus worker-side cap recheck (new API regression tests), removed the non-deterministic licence timestamp, and corrected the tag claim in `HANDOFF.md`. Final source now has 87 passing tests. Regenerating evidence, signing all gates and creating the local RC tag next.
+Independent verifier returned PASS with four pre-tag conditions. Implemented spend-denial audit events plus worker-side cap recheck (new API regression tests), removed the non-deterministic licence timestamp, and corrected the tag claim in `HANDOFF.md`. Final source now has 87 passing tests. Regenerated evidence, signed all gates and created the local annotated `v0.1.0-rc1` tag at `aafd8d2f09bc1e18fa7cccb9a8cd81c03a59bf92`.
+
+## Heartbeat — 2026-11-20 18:15 local (final)
+
+Verifier re-checked the tagged state and appended a final closure addendum: **PASS**, no blockers. All 8 commands passed at the tag (87 tests, fresh bundle hashes, deterministic licence generation, audit 0 high/critical, secret scan 0/0). Device, live-provider, EAS/store/legal and external-alert items remain explicitly UNVERIFIED and owner-only in `OWNER_QUEUE.md`. RC delivery is complete; no further work without owner results.
 
 ## Last evidence
 
@@ -47,3 +51,4 @@ Independent verifier returned PASS with four pre-tag conditions. Implemented spe
 - `docs/evidence/secret-scan.log`: 0 production matches, 0 unexpected `.env` files.
 - `docs/evidence/audit.log`: 0 high/critical advisories; 3 moderate advisories accepted as R-11/A-15.
 - `docs/evidence/backup-restore.log`: encrypted backup, dry-run guard, restore, user purge and retention prune succeed.
+- `docs/evidence/verifier-final-report.md`: PASS at tagged commit; final closure addendum confirms all pre-tag conditions closed.

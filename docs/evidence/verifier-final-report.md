@@ -100,3 +100,49 @@ No HIGH finding remains. `docs/STATE.md`, `docs/GATES.md`, `docs/BACKLOG.md`, `d
 4. Create the tag `v0.1.0-rc1` at commit `d8aaea24d40b490d8ce1544480f32e4a6e4049a0` (or a new commit containing only items 1–3); do not publish, deploy or use real keys.
 
 No feature file was modified by this verifier. This report is the only file written; the license-inventory timestamp side effect was restored to HEAD.
+
+---
+
+## Final closure addendum — 2026-11-20 (tagged RC)
+
+Scope: re-verification of the four pre-tag conditions at commit `aafd8d2f09bc1e18fa7cccb9a8cd81c03a59bf92` with annotated tag `v0.1.0-rc1`. Only this addendum was appended to this report; no feature/code/state/gate file was modified, no tag moved, no commit created.
+
+### A. Commands re-run at the tagged state
+
+| Command | Exit | Counts / output |
+|---|---|---|
+| `npm run typecheck` | 0 | core / api / mobile clean (`tsc --noEmit`). |
+| `npm test` | 0 | core 4 files / **49**; api 3 files / **33** (`app.test.ts` 25, `parsers.test.ts` 5, `url.test.ts` 3); mobile 3 files / **5**. **Total 87**, 0 skipped/only — matches expectation. |
+| `npm run build` | 0 | `tsc` build for core + api. |
+| `npm run export -w @gir/mobile` | 0 | Android 652 modules, `index-1335a3cabcaf4ae5e85956a0b9ceb770.hbc` (1.7 MB). |
+| `npx expo export --platform ios` (apps/mobile) | 0 | iOS 654 modules, `index-e888238be8e1b914573a5308a7137603.hbc` (1.7 MB). |
+| `npm run licenses` (twice) | 0 both | 4 workspace / 34 direct deps, 0 copyleft. `git status --short` empty before and after both runs — **L-3 closed**; generator is timestamp-free (`scripts/licenses.mjs:102,142`). |
+| `npm run audit` | 0 | 3 moderate (`minimatch` via `@expo/fingerprint`), 0 high/critical. |
+| `npm run secret-scan` | 0 | 105 files, 0 unexpected `.env` files, 0 production matches, 3 test-fixture files (values not printed). |
+
+Evidence freshness: `docs/evidence/mobile-export.log:11` and `mobile-export-ios.log:7` carry the new hashes above; `test.log:18,47,63` records 49 / 33 / 5. Logs match the tagged source.
+
+Git: `git log -1` = `aafd8d2f09bc1e18fa7cccb9a8cd81c03a59bf92` ("fix: close verifier pre-tag conditions and sign RC gates"); `git cat-file -t v0.1.0-rc1` = `tag` (annotated); `git rev-list -n 1 v0.1.0-rc1` = the same commit. Tree was clean before this addendum.
+
+### B. Condition closure
+
+| Condition | Closed? | Evidence / note |
+|---|---|---|
+| **M-1** false tag claim | **Yes** | `docs/HANDOFF.md:3` now reads "local tag `v0.1.0-rc1`, applied after final gate sign-off" — no false claim. Tag exists and points at the required commit (§A). |
+| **M-2** spend-denial audit + worker recheck | **Yes** | `apps/api/src/billing.ts:5-10,12-43,45-62` — `assertSpendCapAudited` calls `assertSpendCap` with a callback emitting `billing.spend_denied` (`billing.ts:53-60`) with scope, cap, spent and estimate; AppError codes `USER_SPEND_CAP` (402) / `GLOBAL_SPEND_CAP` (503) unchanged. Call sites: `app.ts:604` (queue time), `summaries.ts:106` (before LLM call), `jobs.ts:143-150` (worker recheck before any provider call). Non-retryable preserved: `jobs.ts:214-225` maps `AppError` to its `code` and sets `!retryable` for permanent failure. Regression tests: `app.test.ts:463-493` (queue-time denial + audit), `:495-532` (worker denial, `tts.calls` empty, errorCode `USER_SPEND_CAP`), `:534-557` (LLM denial, `llm.calls` empty, scope `third_party_llm`). Docs consistent: `SECURITY_LOG.md:15`, `SECURITY_REVIEW.md:128,138`, `RISKS.md:18` (R-14), `HANDOFF.md:148,165`, `OWNER_QUEUE.md:199-210` — all state audit-only, **no external alerting claimed**. |
+| **L-1** cross-chapter sentence resume | **Yes** | `apps/mobile/src/screens/DocumentScreen.tsx:91-105` — `sentenceId` passed only when `document.progress.chapterId === chapter.id`; dependency list updated at `:104`. |
+| **L-2** owner cross-reference | **Yes** | `OWNER_QUEUE.md:58-60` now points to `docs/HANDOFF.md` §7, where the one-restart RTL note lives (`HANDOFF.md:139`). |
+| **L-3** deterministic licence inventory | **Yes** | `scripts/licenses.mjs:102,142` emits a fixed header and writes the file; two consecutive `npm run licenses` runs left `git status --short` empty. |
+| **Gates signed** | **Yes** | `docs/GATES.md:7-12` — all six rows `SIGNED` (Phase 1 "with UNVERIFIED", Phase 4 "with residual R-14", Phase 5 "after pre-tag conditions closed"), each referencing `docs/evidence/verifier-final-report.md` §5; `:14` records closure of all four conditions. |
+
+### C. Re-check of fake progress and honesty
+
+- No skipped/only tests or TODO/FIXME markers in `apps/` or `packages/` (0 matches). `FakeTts`/`FailingTts`/`FakeLlm` remain confined to `apps/api/src/test/helpers.ts:25-47`; real providers are constructed in `server.ts:22-35`.
+- No new secrets or placeholder IDs; secret scan 0/0; `.env.example` values remain empty. No external alerting is claimed anywhere — R-14 explicitly assigns monitoring to the operator.
+- `docs/HANDOFF.md:5,15,136-143` and `OWNER_QUEUE.md` items 1–4, 7–9 keep device, live-provider, EAS build, store, legal and appeal items UNVERIFIED and owner-only.
+
+### D. FINAL VERDICT
+
+**PASS — the tagged RC `v0.1.0-rc1` at `aafd8d2f09bc1e18fa7cccb9a8cd81c03a59bf92` is accepted for code and local evidence.** All four pre-tag conditions are closed, all six gates are signed, all eight commands pass, and no blocker was found.
+
+Explicitly still **UNVERIFIED and owner-only** (not part of this PASS): physical-device audio/lock-screen/offline/interruption behaviour and visual/runtime RTL; live provider quality, alignment, latency and cost; DPA/no-training/zero-retention terms; EAS installable binary; store submission, legal acceptance, payments, external cost-alert delivery (R-14) and real-user data. Nothing was published, deployed or funded.

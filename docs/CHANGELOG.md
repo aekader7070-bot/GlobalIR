@@ -8,6 +8,7 @@
 - Backups: AES-256-GCM encrypted archives using `VACUUM INTO`, nested audio restore, `--confirm` guards, retention pruning and account-deletion purge scripts.
 - Quality: 87 tests (core 49, API 33, mobile 5), typecheck, build, Android/iOS bundle exports, licence inventory, dependency audit, fail-closed secret scan and encrypted backup/restore evidence.
 - Post-verifier hardening: `billing.spend_denied` audit events, worker-side USD cap recheck, deterministic licence inventory and final verifier sign-off.
+- Local annotated tag `v0.1.0-rc1` created at `aafd8d2f09bc1e18fa7cccb9a8cd81c03a59bf92`; final verifier closure addendum PASS.
 - Docs: evidence, decisions, assumptions, runbooks, account-sharing policy, AR/FR/EN store listings, privacy-policy draft, HANDOFF and final owner queue.
 
 ## Unreleased before rc1

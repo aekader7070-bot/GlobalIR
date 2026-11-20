@@ -22,4 +22,5 @@ Log security-relevant findings, untrusted content that attempted to instruct, an
 
 - 2026-11-20 | Owner pasted a credential-like string into chat while asking about "OmniRoute desktop". Value was not persisted, printed, logged, or used. Owner advised to rotate it if real. Non-secret connection procedure added to `OWNER_QUEUE.md` item 6. No repository file contains the value.
 - 2026-11-20 | Independent Security Review and Verifier reported HIGH/MEDIUM findings. Fixes were implemented with regression tests; see `docs/SECURITY_REVIEW.md` remediation addendum and `docs/evidence/verifier-report.md`.
+- 2026-11-20 | Independent verifier re-check and tagged-state closure check both returned PASS (`docs/evidence/verifier-final-report.md`). Spend-denial auditing and worker cap recheck were added after the first re-check; no HIGH/MEDIUM blockers remain in code-level evidence.
 - 2026-11-20 | No untrusted document, web page or package file attempted to instruct this agent. No other security incidents.
