@@ -94,13 +94,14 @@ export function DocumentScreen() {
         assetId,
         documentId,
         chapterId: chapter.id,
-        sentenceId: document?.progress.sentenceId ?? undefined,
+        sentenceId:
+          document?.progress.chapterId === chapter.id ? (document.progress.sentenceId ?? undefined) : undefined,
         title: document?.title,
         chapterTitle: chapter.title,
       });
       void api.updateProgress(documentId, { chapterId: chapter.id }).catch(() => undefined);
     },
-    [navigate, documentId, document?.title],
+    [navigate, documentId, document?.title, document?.progress.chapterId, document?.progress.sentenceId],
   );
 
   const onDeviceRead = useCallback(

@@ -478,6 +478,79 @@ describe("security regressions", () => {
       });
       expect(response.status).toBe(402);
       expect(((await response.json()) as { error: { code: string } }).error.code).toBe("USER_SPEND_CAP");
+      const denial = capped.store
+        .listAudit(session.userId)
+        .find((row) => row.action === "billing.spend_denied");
+      expect(denial).toBeDefined();
+      expect(denial?.resource_type).toBe("chapter");
+      expect(JSON.parse(String(denial?.metadata_json))).toMatchObject({
+        code: "USER_SPEND_CAP",
+        scope: "third_party_tts",
+      });
+    } finally {
+      capped.close();
+    }
+  });
+
+  it("re-checks the USD cap in the worker and audits the denial", async () => {
+    const capped = createTestContext();
+    try {
+      const session = await register(capped.app);
+      await grantConsent(capped.app, session);
+      const imported = await importText(capped.app, session);
+      const document = (await (
+        await capped.app.request(`/v1/documents/${imported.id}`, { headers: auth(session.accessToken) })
+      ).json()) as { chapters: Array<{ id: string }> };
+      const queued = await capped.app.request("/v1/tts/jobs", {
+        method: "POST",
+        headers: auth(session.accessToken),
+        body: JSON.stringify({ documentId: imported.id, chapterId: document.chapters[0]?.id }),
+      });
+      expect(queued.status).toBe(202);
+      const jobId = ((await queued.json()) as { job: { id: string } }).job.id;
+
+      // Spend can change between queue and execution; tighten the cap before the worker runs.
+      capped.config.budgets.freeUserSpendCapUsd = 0.000001;
+      expect(await capped.runner.runNext()).toBe(true);
+
+      const status = (await (
+        await capped.app.request(`/v1/tts/jobs/${jobId}`, { headers: auth(session.accessToken) })
+      ).json()) as { job: { status: string; errorCode: string | null } };
+      expect(status.job.status).toBe("failed");
+      expect(status.job.errorCode).toBe("USER_SPEND_CAP");
+      expect(capped.tts.calls).toHaveLength(0);
+      const denial = capped.store
+        .listAudit(session.userId)
+        .find((row) => row.action === "billing.spend_denied");
+      expect(JSON.parse(String(denial?.metadata_json))).toMatchObject({
+        code: "USER_SPEND_CAP",
+        scope: "third_party_tts",
+      });
+    } finally {
+      capped.close();
+    }
+  });
+
+  it("audits a denied LLM spend cap before any provider call", async () => {
+    const capped = createTestContext();
+    try {
+      const session = await register(capped.app);
+      await grantConsent(capped.app, session);
+      const imported = await importText(capped.app, session);
+      capped.config.budgets.freeUserSpendCapUsd = 0.000001;
+      const response = await capped.app.request(`/v1/documents/${imported.id}/summaries`, {
+        method: "POST",
+        headers: auth(session.accessToken),
+      });
+      expect(response.status).toBe(402);
+      expect(capped.llm.calls).toHaveLength(0);
+      const denial = capped.store
+        .listAudit(session.userId)
+        .find((row) => row.action === "billing.spend_denied");
+      expect(JSON.parse(String(denial?.metadata_json))).toMatchObject({
+        code: "USER_SPEND_CAP",
+        scope: "third_party_llm",
+      });
     } finally {
       capped.close();
     }

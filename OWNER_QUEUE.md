@@ -57,7 +57,7 @@ validated on real devices.
    - Per-sentence language override works.
    - Changing language to Arabic from Settings applies immediately; if native
      controls remain LTR, restart once and record it (documented one-restart
-     behaviour in `docs/STATE.md` and `docs/HANDOFF.md`).
+     behaviour in `docs/HANDOFF.md` §7).
    - Sign out, then inspect app storage: cached documents, downloaded MP3s and
      resume state are gone. Repeat after account deletion.
 4. Record results/screenshots in docs/evidence/.
@@ -193,6 +193,21 @@ endpoint. Never allow this key into the GIR mobile app or backend.
 **Expected result:** A user has a documented, human appeal route.
 
 **Risk if wrong:** A warning could be mistaken for a ban, or a false positive could have no remedy.
+
+---
+
+## 9. Monitor spend-denial audit events after deployment
+
+**Why:** Caps fail closed before provider calls and emit `billing.spend_denied`, but no external alert is sent (R-14).
+
+**Exact steps:**
+1. In your log/observability tooling, alert on `action = "billing.spend_denied"` in the `audit_log` table, grouped by `code` (`USER_SPEND_CAP` / `GLOBAL_SPEND_CAP`) and `scope`.
+2. Set a threshold appropriate to your budget (for example, more than five denials in one hour) and route it to a monitored channel you control.
+3. Confirm that no alert content includes document text or secret values; the event contains only scope, cap, spent and estimated cost.
+
+**Expected result:** Cost anomalies are surfaced to a human without exposing document content.
+
+**Risk if wrong:** A systemic cost issue stops generation silently until users complain.
 
 ---
 

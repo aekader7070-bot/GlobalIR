@@ -1,6 +1,6 @@
 import type { Lang, Passage } from "@gir/core";
 import { buildPassages, parseSummaryResponse } from "@gir/core";
-import { assertSpendCap } from "./billing.js";
+import { assertSpendCapAudited } from "./billing.js";
 import type { Config } from "./config.js";
 import type { CircuitBreaker } from "./providers/circuit.js";
 import { CircuitOpenError } from "./providers/circuit.js";
@@ -103,7 +103,11 @@ export class SummaryService {
     if (this.billing) {
       const estimatedTokens = Math.ceil((prompt.system.length + prompt.user.length) / 4) + 2000;
       const estimatedCostUsd = (estimatedTokens / 1000) * this.billing.llm.costPer1kTokensUsd;
-      assertSpendCap(this.store, this.billing, user, estimatedCostUsd);
+      assertSpendCapAudited(this.store, this.billing, user, estimatedCostUsd, {
+        resourceType: "document",
+        resourceId: document.id,
+        scope: "third_party_llm",
+      });
     }
     let result;
     try {

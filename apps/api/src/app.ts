@@ -16,7 +16,7 @@ import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { hashIp, hashPassword, newRefreshToken, normalizeEmail, signAccessToken, tokenHash, validateEmail, validatePassword, verifyAccessToken, verifyPassword } from "./auth.js";
-import { assertSpendCap } from "./billing.js";
+import { assertSpendCapAudited } from "./billing.js";
 import type { Config } from "./config.js";
 import type { AudioAssetRecord, JobRecord, Store, UserRecord } from "./store.js";
 import { AppError, badRequest, configRequired, conflict, forbidden, notFound, unauthorized } from "./errors.js";
@@ -601,7 +601,11 @@ export function createApp(deps: AppDeps): Hono<Env> {
     if (estimate.minutes > config.quotas.maxTtsMinutesPerJob) {
       throw new AppError(413, "CHAPTER_TOO_LONG", `This chapter needs ${estimate.minutes} minutes; the per-job limit is ${config.quotas.maxTtsMinutesPerJob}.`);
     }
-    assertSpendCap(store, config, user, estimate.providerCostUsd);
+    assertSpendCapAudited(store, config, user, estimate.providerCostUsd, {
+      resourceType: "chapter",
+      resourceId: chapter.id,
+      scope: "third_party_tts",
+    });
     const voiceId = document.voice_id || config.tts.voiceIds[lang] || config.tts.defaultVoiceId;
     if (!voiceId) throw configRequired(`No ${lang} voice is configured on the server.`);
     store.setDocumentVoice(document.id, "elevenlabs", voiceId);

@@ -1,6 +1,6 @@
 # GIR — Release Candidate Handoff
 
-**Version:** 0.1.0-RC1 (local tag `v0.1.0-rc1`)  
+**Version:** 0.1.0-RC1 (local tag `v0.1.0-rc1`, applied after final gate sign-off)  
 **Date:** 2026-11-20  
 **Status:** Source RC ready for owner review. **Not published, not deployed, no real keys, no real user data.**
 
@@ -10,7 +10,7 @@
 
 GIR MVP is implemented as a TypeScript monorepo with a provider-independent core, a Hono/Node API with SQLite persistence and background TTS jobs, and an Expo/React Native Arabic-first mobile app. All eleven MVP MUST areas have a code path: imports, TTS with alignment, offline downloads, quota/metering, library, cited AI summaries, accounts/consent/deletion/export, Arabic-first RTL behaviour, swappable providers with circuit breakers, backend jobs/rate limits/audit/backups, and automated tests/CI/security work.
 
-Automated evidence at RC: **85 tests pass** (core 49, API 31, mobile 5), plus typecheck, TypeScript build, Android and iOS Expo bundle exports, license inventory, secret-pattern scan, and encrypted backup/restore/purge simulation. Independent security and verifier reviews were performed; the fixes from both are implemented and re-tested.
+Automated evidence at RC: **87 tests pass** (core 49, API 33, mobile 5), plus typecheck, TypeScript build, Android and iOS Expo bundle exports, license inventory, dependency audit, secret-pattern scan, and encrypted backup/restore/purge simulation. Independent security and verifier reviews were performed; the fixes from both are implemented and re-tested.
 
 What remains is owner-only or environment-bound: live provider keys/spike, physical-device audio/RTL tests, EAS cloud build, store/legal steps, production secrets/proxy/backup configuration and an appeal contact. These are prepared in `OWNER_QUEUE.md`. No claim of live provider quality, device behaviour or legal compliance is made.
 
@@ -145,6 +145,7 @@ Full log: `docs/DECISIONS.md`. Assumptions: `docs/ASSUMPTIONS.md`.
 - **Load test of the job queue is not performed** with real providers; the queue is deterministic in tests only.
 - **NAT64 SSRF prefixes are now blocked, but an egress proxy allowlist is still recommended for production.**
 - **Dependency audit:** `npm audit --omit=dev --audit-level=high` exits 0, but three moderate transitive `minimatch` advisories remain via `@expo/fingerprint`; forcing a fix would downgrade Expo to SDK 52. Recorded as R-11/A-15 and left for a patch release.
+- **External cost alerting:** spend-cap denials emit `billing.spend_denied` audit events and fail closed at queue, LLM call and TTS worker time, but no external alert is sent; the operator must monitor the audit log (R-14).
 
 ---
 
@@ -161,6 +162,7 @@ No provider calls were made; provider spend observed is **$0.00**. Configuration
 3. Device-test audio, offline, RTL and cache purge; fix any platform-specific regressions.
 4. EAS build, installable RC binary, internal store distribution if desired.
 5. Appoint an appeal contact, finalise privacy policy and data-safety declarations with legal review.
-6. Decide whether to keep SQLite single-instance or move to managed Postgres/Redis before scaling.
+6. Configure audit-log alerting for `billing.spend_denied` (R-14) and monitor provider spend against the $100/month budget.
+7. Decide whether to keep SQLite single-instance or move to managed Postgres/Redis before scaling.
 
 I stop here and wait for the owner, per charter section 11.

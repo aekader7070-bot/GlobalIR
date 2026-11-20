@@ -5,10 +5,10 @@
 Expo Autolinking module resolution enabled
 Starting Metro Bundler
 
-Android Bundled 35907ms apps\mobile\index.js (652 modules)
+Android Bundled 13544ms apps\mobile\index.js (652 modules)
 
 › android bundles (1):
-_expo/static/js/android/index-f37c4f6d79b4551efcf718b99781ef57.hbc (1.7MB)
+_expo/static/js/android/index-1335a3cabcaf4ae5e85956a0b9ceb770.hbc (1.7MB)
 
 › Files (1):
 metadata.json (150B)

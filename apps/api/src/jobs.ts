@@ -2,8 +2,10 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { Lang, Sentence } from "@gir/core";
 import { estimateGeneration, roundUsd } from "@gir/core";
+import { assertSpendCapAudited } from "./billing.js";
 import type { Config } from "./config.js";
 import { CONSENT_VERSION } from "./consent.js";
+import { AppError } from "./errors.js";
 import type { JobRecord, Store } from "./store.js";
 import type { CircuitBreaker } from "./providers/circuit.js";
 import { CircuitOpenError } from "./providers/circuit.js";
@@ -138,6 +140,14 @@ export class JobRunner {
       if (!chapter) throw new ProviderError("CHAPTER_MISSING", "Chapter no longer exists.", false);
       const sentences = this.store.getSentences(job.chapter_id);
       if (sentences.length === 0) throw new ProviderError("CHAPTER_EMPTY", "Chapter has no text.", false);
+      // Spend can change between queueing and execution; re-check before provider calls.
+      const user = this.store.getUserById(job.user_id);
+      if (!user) throw new ProviderError("USER_MISSING", "Account no longer exists.", false);
+      assertSpendCapAudited(this.store, this.config, user, job.provider_cost_usd, {
+        resourceType: "job",
+        resourceId: job.id,
+        scope: "third_party_tts",
+      });
 
       const chunks = chunkSentences(sentences);
       const audioParts: Buffer[] = [];
@@ -207,9 +217,11 @@ export class JobRunner {
           ? error.code
           : error instanceof CircuitOpenError
             ? error.code
-            : "GENERATION_FAILED";
+            : error instanceof AppError
+              ? error.code
+              : "GENERATION_FAILED";
       const message = error instanceof Error ? error.message : "Audio generation failed.";
-      const retryable = error instanceof ProviderError ? error.retryable : true;
+      const retryable = error instanceof ProviderError ? error.retryable : !(error instanceof AppError);
       this.store.failJob(job, code, message, !retryable);
       this.store.audit({
         userId: job.user_id,

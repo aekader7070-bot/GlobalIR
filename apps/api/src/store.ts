@@ -773,6 +773,13 @@ export class Store {
     };
   }
 
+  listAudit(userId?: string): Array<Record<string, unknown>> {
+    const rows = userId
+      ? this.db.prepare("SELECT * FROM audit_log WHERE user_id = ? ORDER BY created_at DESC").all(userId)
+      : this.db.prepare("SELECT * FROM audit_log ORDER BY created_at DESC").all();
+    return rows as Array<Record<string, unknown>>;
+  }
+
   hashUserForReceipt(userId: string): string {
     return createHash("sha256").update(`deletion:${userId}`).digest("hex");
   }
