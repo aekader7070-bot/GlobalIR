@@ -1,0 +1,16 @@
+
+> @gir/mobile@0.1.0 export
+> expo export --platform android
+
+Expo Autolinking module resolution enabled
+Starting Metro Bundler
+
+Android Bundled 35907ms apps\mobile\index.js (652 modules)
+
+› android bundles (1):
+_expo/static/js/android/index-f37c4f6d79b4551efcf718b99781ef57.hbc (1.7MB)
+
+› Files (1):
+metadata.json (150B)
+
+Exported: dist

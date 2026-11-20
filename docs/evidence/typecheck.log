@@ -1,0 +1,16 @@
+
+> gir@0.1.0 typecheck
+> npm run typecheck -w @gir/core && npm run typecheck -w @gir/api && npm run typecheck -w @gir/mobile
+
+
+> @gir/core@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @gir/api@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @gir/mobile@0.1.0 typecheck
+> tsc --noEmit
+

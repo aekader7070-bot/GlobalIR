@@ -1,0 +1,47 @@
+# dependencies
+node_modules/
+.pnp/
+
+# build output
+dist/
+build/
+.expo/
+expo-env.d.ts
+*.tsbuildinfo
+
+# runtime data and secrets
+.env
+.env.*
+!.env.example
+data/
+backups/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+secrets/
+*.pem
+*.key
+
+# mobile native build output
+apps/mobile/android/
+apps/mobile/ios/
+apps/mobile/.expo/
+apps/mobile/dist/
+*.apk
+*.aab
+*.ipa
+
+# test and tool output
+coverage/
+.vitest/
+test-results/
+playwright-report/
+*.log
+!docs/evidence/*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

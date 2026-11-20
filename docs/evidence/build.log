@@ -1,0 +1,12 @@
+
+> gir@0.1.0 build
+> npm run build -w @gir/core && npm run build -w @gir/api
+
+
+> @gir/core@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @gir/api@0.1.0 build
+> tsc -p tsconfig.json
+

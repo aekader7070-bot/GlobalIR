@@ -1,0 +1,30 @@
+(node:10796) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5140) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Encrypted backup created: F:\ProjectsAi\Global Intelligent Reader\backups\final-test\gir-backup-2026-11-20T16-43-53-432Z.girbackup
+Files archived: 2 (SQLite snapshot: consistent)
+Keep GIR_BACKUP_KEY outside the repository; without it this archive cannot be restored.
+archive=gir-backup-2026-11-20T16-43-53-432Z.girbackup
+Refusing to restore without --confirm.
+Would restore 2 files from F:\ProjectsAi\Global Intelligent Reader\backups\final-test\gir-backup-2026-11-20T16-43-53-432Z.girbackup into F:\ProjectsAi\Global Intelligent Reader\data\backup-restored-final
+guard_exit=1
+Restored 2 files into F:\ProjectsAi\Global Intelligent Reader\data\backup-restored-final
+Backup created at: 2026-11-20T16:43:53.707Z
+restored_audio=True
+(node:10184) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Refusing to modify a backup without --confirm.
+Would purge user data from F:\ProjectsAi\Global Intelligent Reader\backups\final-test\gir-backup-2026-11-20T16-43-53-432Z.girbackup
+purge_guard_exit=1
+(node:9676) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Purged 1 user row(s) and matching audio from backup archive.
+Restored 1 files into F:\ProjectsAi\Global Intelligent Reader\data\backup-purged-final
+Backup created at: 2026-11-20T16:43:53.707Z
+purged_audio=False
+Refusing to delete without --confirm. 1 archive(s) would be removed.
+  gir-backup-2026-11-20T16-43-53-432Z.girbackup
+prune_guard_exit=1
+Deleted 1 backup archive(s) older than 0 days.
+remaining_archives=0

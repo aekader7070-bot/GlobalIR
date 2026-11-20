@@ -1,0 +1,33 @@
+{
+  "name": "gir",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Global Intelligent Reader - documents to synchronized audio, Arabic-first.",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @gir/core && npm run build -w @gir/api",
+    "typecheck": "npm run typecheck -w @gir/core && npm run typecheck -w @gir/api && npm run typecheck -w @gir/mobile",
+    "test": "npm run test -w @gir/core && npm run test -w @gir/api && npm run test -w @gir/mobile",
+    "test:core": "npm run test -w @gir/core",
+    "test:api": "npm run test -w @gir/api",
+    "dev:api": "npm run dev -w @gir/api",
+    "start:mobile": "npm run start -w @gir/mobile",
+    "licenses": "node scripts/licenses.mjs",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "secret-scan": "node scripts/secret-scan.mjs .",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "backup:prune": "node scripts/prune-backups.mjs",
+    "backup:purge-user": "node scripts/purge-user-from-backups.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

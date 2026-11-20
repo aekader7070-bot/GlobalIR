@@ -1,0 +1,85 @@
+
+> gir@0.1.0 test
+> npm run test -w @gir/core && npm run test -w @gir/api && npm run test -w @gir/mobile
+
+
+> @gir/core@0.1.0 test
+> vitest run --root . --config vitest.config.ts
+
+
+ RUN  v5.1.1 F:/ProjectsAi/Global Intelligent Reader/packages/core
+
+ ✓ src/ai/citations.test.ts (5 tests) 39ms
+ ✓ src/security/ssrf.test.ts (24 tests) 128ms
+ ✓ src/text/text.test.ts (14 tests) 261ms
+ ✓ src/quota.test.ts (6 tests) 94ms
+
+ Test Files  4 passed (4)
+      Tests  49 passed (49)
+   Start at  17:41:05
+   Duration  9.90s (tests 36%, import 24%, worker 19%, transform 18%, environment 3%)
+
+    Isolate  4 workers spawned · ~5.32s startup each (spawn + environment, per file)
+             at least ~1.77s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> @gir/api@0.1.0 test
+> vitest run --root . --config vitest.config.ts
+
+
+ RUN  v5.1.1 F:/ProjectsAi/Global Intelligent Reader/apps/api
+
+(node:8036) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ src/app.test.ts (23 tests) 14154ms
+   ✓ authentication (3)
+     ✓ registers, reads the profile, refreshes and rejects a reused refresh token 1566ms
+     ✓ rejects duplicate emails, weak passwords and wrong credentials 741ms
+   ✓ import (5)
+     ✓ imports pasted mixed-language text and preserves RTL sentences 554ms
+     ✓ imports an uploaded TXT file 435ms
+     ✓ imports a URL through the injected safe fetcher 488ms
+     ✓ searches titles and chapter text 392ms
+     ✓ saves reading progress 559ms
+   ✓ consent, quota and TTS (4)
+     ✓ blocks generation before consent and shows an estimate first 451ms
+     ✓ generates audio, serves byte ranges, records actual usage and reuses the asset 623ms
+     ✓ does not charge quota when the provider fails, and releases the reservation 475ms
+     ✓ rejects a job that exceeds the remaining quota 697ms
+   ✓ AI summaries with citations (2)
+     ✓ validates citations and labels interpretation 792ms
+     ✓ requires consent before calling the AI provider 377ms
+   ✓ account export and deletion (2)
+     ✓ exports content and deletes account data and audio files 718ms
+     ✓ requires an explicit confirmation phrase 453ms
+   ✓ security regressions (6)
+     ✓ ignores spoofed client IP headers for rate limiting 2123ms
+     ✓ requires the matching consent scope for each provider 349ms
+     ✓ re-checks consent in the worker before calling the provider 369ms
+     ✓ warns about multiple active sessions without suspending the account 1134ms
+ ✓ src/import/parsers.test.ts (5 tests) 1818ms
+   ✓ PDF import (1)
+     ✓ extracts selectable text page by page 1528ms
+ ✓ src/import/url.test.ts (3 tests) 95ms
+
+ Test Files  3 passed (3)
+      Tests  31 passed (31)
+   Start at  17:41:24
+   Duration  34.77s (tests 55%, import 40%, transform 5%)
+
+    Isolate  3 workers spawned · ~1.83s startup each (spawn + environment, per file)
+             at least ~3.67s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> @gir/mobile@0.1.0 test
+> vitest run --config vitest.config.mts
+
+
+ RUN  v5.1.1 F:/ProjectsAi/Global Intelligent Reader/apps/mobile
+
+
+ Test Files  3 passed (3)
+      Tests  5 passed (5)
+   Start at  17:42:03
+   Duration  1.43s (tests 39%, import 34%, worker 15%, transform 11%, environment 1%)
+
