@@ -38,6 +38,8 @@ export interface AppDeps {
   summaryService: SummaryService;
   ttsConfigured: boolean;
   llmConfigured: boolean;
+  emailService?: import("./providers/email.js").EmailService;
+  paymentService?: import("./services/payment.js").PaymentService;
   fetchArticle?: (url: string) => Promise<ParsedDocument>;
   kickWorker?: () => void;
 }
@@ -96,6 +98,8 @@ const jobSchema = z.object({
 const collectionSchema = z.object({ name: z.string().trim().min(1).max(80) });
 const collectionDocSchema = z.object({ documentId: z.string().max(100) });
 const deleteSchema = z.object({ confirm: z.string().max(20) });
+
+const checkoutSchema = z.object({ plan: z.enum(["free", "pro"]) });
 
 async function jsonBody<T>(c: Context, schema: z.ZodType<T>): Promise<T> {
   let body: unknown;
@@ -552,6 +556,27 @@ export function createApp(deps: AppDeps): Hono<Env> {
   });
 
   // ---------- usage and TTS ----------
+
+  // Subscription / payment endpoints
+  app.get("/v1/billing/plans", (c) => {
+    return c.json({
+      plans: [
+        { id: "free", name: "Free", price: 0, features: ["60 min/month", "Basic TTS"] },
+        { id: "pro", name: "Pro", price: 9.99, features: ["1200 min/month", "Priority queue", "Advanced summaries"] },
+      ],
+    });
+  });
+
+  app.post("/v1/billing/checkout", async (c) => {
+    const user = requireUser(c);
+    const body = await jsonBody(c, checkoutSchema);
+    const plan = body.plan as "free" | "pro";
+    if (!deps.paymentService) throw new AppError(503, "PAYMENT_NOT_CONFIGURED", "Payment provider is not configured.");
+    const successUrl = `${config.publicBaseUrl}/account?checkout=success`;
+    const cancelUrl = `${config.publicBaseUrl}/account?checkout=cancel`;
+    const session = await deps.paymentService.createCheckoutSession(plan, successUrl, cancelUrl);
+    return c.json({ url: session.url }, 201);
+  });
 
   app.get("/v1/usage", (c) => {
     const user = requireUser(c);

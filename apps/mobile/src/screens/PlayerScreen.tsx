@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Platform } from "react-native";
 import {
   requestNotificationPermissionsAsync,
   setAudioModeAsync,
@@ -17,6 +18,7 @@ import {
 import { useAuth } from "../auth";
 import { api, errorMessage, type Alignment } from "../api";
 import { downloadChapterAudio, isAudioDownloaded, localAudioUri } from "../lib/storage";
+import { createWebAudioPlayer } from "../lib/webAudio";
 import { activeSentenceId, activeWord as findActiveWord, formatTime, nearestSentenceAtTime, sentenceStart } from "../lib/reader";
 import { useLocale } from "../i18n";
 import { colors, spacing } from "../theme";
@@ -39,23 +41,65 @@ export function PlayerScreen() {
   const [barWidth, setBarWidth] = useState(1);
   const [speed, setSpeed] = useState(1);
 
+  const isWeb = Platform.OS === "web";
   const source = useMemo(() => {
     if (!assetId) return null;
     if (downloaded) return localAudioUri(assetId);
     return { uri: api.audioUrl(assetId), headers: api.audioHeaders() };
   }, [assetId, downloaded]);
 
-  const player = useAudioPlayer(source, { updateInterval: 500, downloadFirst: false });
-  const status = useAudioPlayerStatus(player);
-  const currentTime = status?.currentTime ?? 0;
-  const duration = status?.duration ?? 0;
-  const playing = status?.playing ?? false;
-  const isLoaded = status?.isLoaded ?? false;
+  const webPlayerRef = useRef<ReturnType<typeof createWebAudioPlayer> | null>(null);
+  const [webStatus, setWebStatus] = useState<{
+    currentTime: number;
+    duration: number;
+    playing: boolean;
+    isLoaded: boolean;
+    error: string | null;
+  }>({ currentTime: 0, duration: 0, playing: false, isLoaded: false, error: null });
+
+  const nativePlayer = useAudioPlayer(source, { updateInterval: 500, downloadFirst: false });
+  const nativeStatus = useAudioPlayerStatus(nativePlayer);
+
+  const currentTime = isWeb ? webStatus.currentTime : nativeStatus?.currentTime ?? 0;
+  const duration = isWeb ? webStatus.duration : nativeStatus?.duration ?? 0;
+  const playing = isWeb ? webStatus.playing : nativeStatus?.playing ?? false;
+  const isLoaded = isWeb ? webStatus.isLoaded : nativeStatus?.isLoaded ?? false;
 
   const activeSentence = activeSentenceId(alignment, currentTime) ?? nearestSentenceAtTime(alignment, currentTime);
   const activeWord = findActiveWord(alignment, currentTime)?.split("|")[1] ?? null;
 
+  // Web audio setup - initialize HTML5 Audio element for web
   useEffect(() => {
+    if (!isWeb || !assetId) return;
+    const uri = downloaded ? localAudioUri(assetId) : api.audioUrl(assetId);
+    const player = createWebAudioPlayer(uri);
+    webPlayerRef.current = player;
+
+    let raf = 0;
+    const poll = () => {
+      const s = webPlayerRef.current;
+      if (!s) return;
+      setWebStatus({
+        currentTime: s.currentTime,
+        duration: s.duration,
+        playing: s.playing,
+        isLoaded: s.isLoaded,
+        error: s.error,
+      });
+      raf = requestAnimationFrame(poll);
+    };
+    poll();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      player.remove();
+      webPlayerRef.current = null;
+    };
+  }, [isWeb, assetId, downloaded]);
+
+  // Native audio mode (iOS/Android only)
+  useEffect(() => {
+    if (isWeb) return;
     void setAudioModeAsync({
       playsInSilentMode: true,
       shouldPlayInBackground: true,
@@ -63,7 +107,7 @@ export function PlayerScreen() {
       allowsRecording: false,
     }).catch(() => undefined);
     void requestNotificationPermissionsAsync().catch(() => undefined);
-  }, []);
+  }, [isWeb]);
 
   useEffect(() => {
     if (!assetId) return;
@@ -74,9 +118,12 @@ export function PlayerScreen() {
       .catch(() => setAlignment(null));
   }, [assetId]);
 
+  // Lock screen (native only)
   useEffect(() => {
-    if (!source) return;
-    player.setActiveForLockScreen(true, { title, artist: "GIR" }, {
+    if (!source || isWeb) return;
+    const p = nativePlayer;
+    if (!p) return;
+    p.setActiveForLockScreen(true, { title, artist: "GIR" }, {
       showSeekForward: true,
       showSeekBackward: true,
       seekForwardIntervalSeconds: 10,
@@ -84,20 +131,26 @@ export function PlayerScreen() {
     });
     return () => {
       try {
-        player.setActiveForLockScreen(false);
+        p.setActiveForLockScreen(false);
       } catch {
         // Player may already be released.
       }
     };
-  }, [player, title, source]);
+  }, [nativePlayer, title, source, isWeb]);
 
   const resumeSeekDone = useRef(false);
   useEffect(() => {
     if (!alignment || !isLoaded || !route.params.sentenceId || resumeSeekDone.current) return;
     const start = sentenceStart(alignment, route.params.sentenceId);
     resumeSeekDone.current = true;
-    if (start > 0) player.seekTo(start);
-  }, [alignment, isLoaded, player, route.params.sentenceId]);
+    if (start > 0) {
+      if (isWeb) {
+        webPlayerRef.current?.seekTo(start);
+      } else {
+        nativePlayer?.seekTo(start);
+      }
+    }
+  }, [alignment, isLoaded, route.params.sentenceId, isWeb, nativePlayer]);
 
   const lastSync = useRef(0);
   useEffect(() => {
@@ -132,15 +185,29 @@ export function PlayerScreen() {
   }, [assetId, t]);
 
   const onPlayPause = useCallback(() => {
-    if (playing) player.pause();
-    else player.play();
-  }, [player, playing]);
+    if (isWeb) {
+      const p = webPlayerRef.current;
+      if (!p) return;
+      if (playing) p.pause();
+      else p.play();
+    } else {
+      const p = nativePlayer;
+      if (!p) return;
+      if (playing) p.pause();
+      else p.play();
+    }
+  }, [isWeb, playing, nativePlayer]);
 
   const onSeek = useCallback(
     (seconds: number) => {
-      void player.seekTo(Math.max(0, Math.min(duration || 0, seconds)));
+      const s = Math.max(0, Math.min(duration || 0, seconds));
+      if (isWeb) {
+        webPlayerRef.current?.seekTo(s);
+      } else {
+        void nativePlayer?.seekTo(s);
+      }
     },
-    [player, duration],
+    [isWeb, duration, nativePlayer],
   );
 
   const onSkip = useCallback(
@@ -150,11 +217,15 @@ export function PlayerScreen() {
 
   const onSpeed = useCallback(
     (value: number) => {
-      player.setPlaybackRate(value);
+      if (isWeb) {
+        webPlayerRef.current?.setPlaybackRate(value);
+      } else {
+        nativePlayer?.setPlaybackRate(value);
+      }
       setSpeed(value);
       void refreshProfile().catch(() => undefined);
     },
-    [player, refreshProfile],
+    [isWeb, nativePlayer, refreshProfile],
   );
 
   const sleepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -168,12 +239,16 @@ export function PlayerScreen() {
     }
     const ms = Math.max(60, (duration || 60) * 1000);
     sleepTimerRef.current = setTimeout(() => {
-      player.pause();
+      if (isWeb) {
+        webPlayerRef.current?.pause();
+      } else {
+        nativePlayer?.pause();
+      }
       setSleepSeconds(0);
       sleepTimerRef.current = null;
     }, ms);
     setSleepSeconds(Math.round(ms / 1000));
-  }, [duration, player]);
+  }, [duration, isWeb, nativePlayer]);
 
   useEffect(() => () => {
     if (sleepTimerRef.current) clearTimeout(sleepTimerRef.current);
@@ -189,7 +264,7 @@ export function PlayerScreen() {
           <Text style={styles.nowPlaying}>{t("nowReading")}</Text>
           <Text style={styles.titleText} numberOfLines={2}>{title}</Text>
           {activeWord ? <Text style={styles.wordHighlight}>{activeWord}</Text> : null}
-          {status.error ? <Text style={styles.error}>{status.error}</Text> : null}
+          {webStatus.error ? <Text style={styles.error}>{webStatus.error}</Text> : null}
           {!assetId ? <ActivityIndicator style={styles.loading} /> : null}
         </View>
 

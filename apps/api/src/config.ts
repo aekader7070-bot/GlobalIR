@@ -35,6 +35,19 @@ export interface Config {
     proUserSpendCapUsd: number;
   };
   trustedProxies: string[];
+  email: {
+    host: string;
+    port: number;
+    user: string;
+    password: string;
+    from: string;
+  };
+  payment: {
+    provider: "stripe" | "disabled";
+    apiKey: string;
+    webhookSecret: string;
+    priceIds: { free: string; pro: string };
+  };
 }
 
 function numberFromEnv(value: string | undefined, fallback: number): number {
@@ -62,6 +75,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
   const ttsKey = env.ELEVENLABS_API_KEY?.trim() ?? "";
   const llmKey = env.LLM_API_KEY?.trim() ?? "";
+
+  const emailHost = env.SMTP_HOST?.trim() ?? "";
+  const emailPort = Number(env.SMTP_PORT ?? "587");
+  const emailUser = env.SMTP_USER?.trim() ?? "";
+  const emailPass = env.SMTP_PASSWORD?.trim() ?? "";
+  const emailFrom = env.SMTP_FROM?.trim() ?? "GIR <noreply@gir.local>";
+
+  const stripeKey = env.STRIPE_API_KEY?.trim() ?? "";
+  const stripeWebhook = env.STRIPE_WEBHOOK_SECRET?.trim() ?? "";
+  const stripePriceFree = env.STRIPE_PRICE_FREE?.trim() ?? "";
+  const stripePricePro = env.STRIPE_PRICE_PRO?.trim() ?? "";
 
   return {
     env: mode,
@@ -107,5 +131,18 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .split(",")
       .map((value) => value.trim().replace(/^::ffff:/i, ""))
       .filter(Boolean),
+    email: {
+      host: emailHost,
+      port: emailPort,
+      user: emailUser,
+      password: emailPass,
+      from: emailFrom,
+    },
+    payment: {
+      provider: stripeKey ? "stripe" : "disabled",
+      apiKey: stripeKey,
+      webhookSecret: stripeWebhook,
+      priceIds: { free: stripePriceFree, pro: stripePricePro },
+    },
   };
 }

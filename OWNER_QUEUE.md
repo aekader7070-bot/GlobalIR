@@ -7,6 +7,8 @@ progress by me.
 
 Format per item: what / why / exact steps & commands / expected result / risk if wrong.
 
+**Recommended execution order by operational impact (2026-11-23):** 7 → 3 → 2 → 4 + 8 → 10 + 9 → 1 (before store release) → 5 (conditional). The numbered list below is the original checklist; follow this order if the immediate goal is production readiness rather than provider-quality research.
+
 ---
 
 ## 1. Run live TTS/LLM provider spike (quality, cost, alignment)
@@ -166,7 +168,7 @@ endpoint. Never allow this key into the GIR mobile app or backend.
 
 ## 7. Set production security configuration before any real deployment
 
-**Why:** These values are owner/identity/budget decisions and cannot be chosen in the sandbox. Defaults are safe locally but not production-ready.
+**Why:** These values are owner/identity/budget decisions and cannot be chosen in the sandbox. Defaults are safe locally but not production-ready. A prepared, not-yet-executed deployment runbook with exact commands is in `docs/PRODUCTION_DEPLOY_RUNBOOK.md`.
 
 **Exact steps:**
 1. Generate a persistent random `JWT_SECRET` (at least 32 characters) and store it in your secret manager; set it in the production environment only.
@@ -208,6 +210,23 @@ endpoint. Never allow this key into the GIR mobile app or backend.
 **Expected result:** Cost anomalies are surfaced to a human without exposing document content.
 
 **Risk if wrong:** A systemic cost issue stops generation silently until users complain.
+
+---
+
+## 10. Choose email delivery and user-notification channels (if required beyond RC)
+
+**Why:** Your 14-point checklist includes `الإيميلات` and `التنبيهات`. GIR RC has no outbound email and no user push notifications. Email is only an account identifier in `docs/PRIVACY_POLICY_DRAFT.md`; `POST_NOTIFICATIONS` in `apps/mobile/app.json` is for the Android foreground audio service, not user alerts. Cost denials emit only the `billing.spend_denied` audit event (R-14).
+
+**Exact steps:**
+1. Decide which emails you need: signup verification, password reset, support/appeal contact, backup/restore notices, cost alerts.
+2. Create an email-provider account and a monitored support/appeal mailbox (owner only). Put credentials in your secret manager, never in a committed `.env` or in the mobile bundle.
+3. Choose a notification channel: email only for MVP, or APNs/FCM if you want push. I can add a provider interface once credentials exist.
+4. Give me the provider names and non-secret configuration; I will wire the API hooks and record evidence.
+5. Keep cost alerts content-free of document text; continue using item 9 for `billing.spend_denied` monitoring.
+
+**Expected result:** A real owner-controlled email/notification channel and a documented scope; no messages are sent from this sandbox.
+
+**Risk if wrong:** No account recovery/appeal route, or accidental leakage of document text/keys into messages.
 
 ---
 

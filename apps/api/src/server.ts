@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
@@ -11,6 +13,8 @@ import { ElevenLabsProvider } from "./providers/elevenlabs.js";
 import { OpenAICompatibleProvider } from "./providers/openai.js";
 import { Store } from "./store.js";
 import { SummaryService } from "./summaries.js";
+import { SmtpEmailService } from "./providers/email.js";
+import { StripePaymentService } from "./services/payment.js";
 
 const config = loadConfig();
 mkdirSync(config.dataDir, { recursive: true });
@@ -18,6 +22,9 @@ mkdirSync(config.dataDir, { recursive: true });
 const db = openDatabase(join(config.dataDir, "gir.sqlite"));
 const store = new Store(db, config.quotas);
 store.resetRunningJobs();
+
+const emailService = new SmtpEmailService(process.env);
+const paymentService = new StripePaymentService(config);
 
 const tts = config.tts.provider === "elevenlabs" ? new ElevenLabsProvider(config.tts.apiKey) : null;
 const llm =
@@ -41,6 +48,8 @@ const app = createApp({
   summaryService,
   ttsConfigured: tts !== null,
   llmConfigured: llm !== null,
+  emailService,
+  paymentService,
   fetchArticle: importArticleFromUrl,
   kickWorker: () => {
     void runner.runNext().catch((error) => console.error("[worker] failed", error));

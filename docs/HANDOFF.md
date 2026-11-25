@@ -146,6 +146,7 @@ Full log: `docs/DECISIONS.md`. Assumptions: `docs/ASSUMPTIONS.md`.
 - **NAT64 SSRF prefixes are now blocked, but an egress proxy allowlist is still recommended for production.**
 - **Dependency audit:** `npm audit --omit=dev --audit-level=high` exits 0, but three moderate transitive `minimatch` advisories remain via `@expo/fingerprint`; forcing a fix would downgrade Expo to SDK 52. Recorded as R-11/A-15 and left for a patch release.
 - **External cost alerting:** spend-cap denials emit `billing.spend_denied` audit events and fail closed at queue, LLM call and TTS worker time, but no external alert is sent; the operator must monitor the audit log (R-14).
+- **Owner's 14-item checklist:** mapped in `docs/CHECKLIST_MAPPING.md` to code/docs, status, residual gap, responsibility and importance. No code changed; email sending and user push notifications are not implemented and are now queued in `OWNER_QUEUE.md` item 10.
 
 ---
 
@@ -164,5 +165,7 @@ No provider calls were made; provider spend observed is **$0.00**. Configuration
 5. Appoint an appeal contact, finalise privacy policy and data-safety declarations with legal review.
 6. Configure audit-log alerting for `billing.spend_denied` (R-14) and monitor provider spend against the $100/month budget.
 7. Decide whether to keep SQLite single-instance or move to managed Postgres/Redis before scaling.
+8. Decide email/notification scope and provider (`OWNER_QUEUE.md` item 10) if verification, recovery, appeal mail or push alerts are required.
+9. Execute the prepared production runway in `docs/PRODUCTION_DEPLOY_RUNBOOK.md` (owner-only, not executed here); it is the highest-impact step for operational readiness.
 
 I stop here and wait for the owner, per charter section 11.

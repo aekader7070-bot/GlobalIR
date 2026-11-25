@@ -23,7 +23,7 @@ None. All eight Phase 3 slices are complete. Owner-only and environment-bound it
 
 ## Next
 
-1. Owner executes `OWNER_QUEUE.md` items in order: live provider spike, device tests, EAS build, security configuration, legal/store steps, appeal contact and key rotation.
+1. Owner executes `OWNER_QUEUE.md` items in order: live provider spike, device tests, EAS build, security configuration, legal/store steps, appeal contact, key rotation and the email/notification decision (item 10).
 2. Agent updates evidence and docs when the owner returns results. No automatic publication, payment or real-user data is enabled.
 
 ## Blocked (owner-queued, not blocking RC delivery)
@@ -44,6 +44,14 @@ Independent verifier returned PASS with four pre-tag conditions. Implemented spe
 ## Heartbeat — 2026-11-20 18:15 local (final)
 
 Verifier re-checked the tagged state and appended a final closure addendum: **PASS**, no blockers. All 8 commands passed at the tag (87 tests, fresh bundle hashes, deterministic licence generation, audit 0 high/critical, secret scan 0/0). Device, live-provider, EAS/store/legal and external-alert items remain explicitly UNVERIFIED and owner-only in `OWNER_QUEUE.md`. RC delivery is complete; no further work without owner results.
+
+## Heartbeat — 2026-11-23 local
+
+Mapped the owner's 14-item image checklist to code/docs and created `docs/CHECKLIST_MAPPING.md` with status, residual gap, owner/agent responsibility and A/B/C importance. No code changed and the RC tag remains `v0.1.0-rc1`; gates were not reopened. The mapping exposed no explicit owner step for email delivery or user notifications, so `OWNER_QUEUE.md` item 10 was added. Importance key: A = release blocker, B = before real use, C = conditional/later. Note: `git status` shows pre-existing uncommitted code/config changes in the working tree (dotenv/vite/mobile web deps and related files); they were not touched by this mapping and are not part of the tagged RC evidence.
+
+## Heartbeat — 2026-11-23 local (operational readiness)
+
+Added an operational-readiness score to `docs/CHECKLIST_MAPPING.md`: ≈36% today (≈39% excluding conditional payments), ≈75–81% after the production-security bundle, ≈82–88% after device testing, ≈86–92% after final privacy/appeal, ≈89–96% after email/notifications, 100% if payments are activated. Decided priority: production runway first. Created `docs/PRODUCTION_DEPLOY_RUNBOOK.md` (prepared only, not executed) with exact VPS/systemd/Caddy/TLS/backup/audit steps, and linked it from `OWNER_QUEUE.md` item 7. No code changed; RC tag and gates unchanged.
 
 ## Last evidence
 

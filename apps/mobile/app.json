@@ -32,7 +32,7 @@
       "expo-secure-store"
     ],
     "extra": {
-      "apiBaseUrl": "http://10.0.2.2:8787"
+      "apiBaseUrl": "http://127.0.0.1:8787"
     }
   }
 }
