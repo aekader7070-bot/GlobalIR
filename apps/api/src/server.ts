@@ -3,8 +3,6 @@ import "dotenv/config";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
-import compression from "compression";
-import { gzip, brotliCompress, constants as BrotliConstants } from "node:zlib";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { openDatabase } from "./db.js";

@@ -96,7 +96,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     env: mode,
     port: numberFromEnv(env.PORT, 8787),
-    host: env.HOST?.trim() || (mode === "production" ? "0.0.0.0" : "127.0.0.1"),
+    host: env.HOST?.trim() || "0.0.0.0",
     dataDir: resolve(env.DATA_DIR?.trim() || "./data"),
     jwtSecret,
     publicBaseUrl: (env.PUBLIC_BASE_URL?.trim() || "http://localhost:8787").replace(/\/$/, ""),
