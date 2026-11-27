@@ -3,6 +3,8 @@ import "dotenv/config";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
+import compression from "compression";
+import { gzip, brotliCompress, constants as BrotliConstants } from "node:zlib";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { openDatabase } from "./db.js";
@@ -15,6 +17,7 @@ import { Store } from "./store.js";
 import { SummaryService } from "./summaries.js";
 import { SmtpEmailService } from "./providers/email.js";
 import { StripePaymentService } from "./services/payment.js";
+import { getRedisClient } from "./redis.js";
 
 const config = loadConfig();
 mkdirSync(config.dataDir, { recursive: true });
@@ -41,6 +44,8 @@ const llmBreaker = new CircuitBreaker("llm");
 const runner = new JobRunner(store, config, tts, ttsBreaker);
 const summaryService = new SummaryService(store, llm, llmBreaker, config);
 
+const redis = getRedisClient(config);
+
 const app = createApp({
   config,
   store,
@@ -48,6 +53,7 @@ const app = createApp({
   summaryService,
   ttsConfigured: tts !== null,
   llmConfigured: llm !== null,
+  redis,
   emailService,
   paymentService,
   fetchArticle: importArticleFromUrl,

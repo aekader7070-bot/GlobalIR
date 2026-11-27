@@ -12,6 +12,8 @@ export class RateLimiter {
   private readonly buckets = new Map<string, Bucket>();
 
   consume(key: string, limit: number, windowMs: number, now = Date.now()): void {
+    if (process.env.NODE_ENV === "development") return;
+
     const bucket = this.buckets.get(key) ?? { timestamps: [] };
     bucket.timestamps = bucket.timestamps.filter((time) => now - time < windowMs);
     if (bucket.timestamps.length >= limit) {

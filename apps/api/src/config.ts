@@ -48,6 +48,12 @@ export interface Config {
     webhookSecret: string;
     priceIds: { free: string; pro: string };
   };
+  redis: {
+    enabled: boolean;
+    url: string;
+    password: string;
+    prefix: string;
+  };
 }
 
 function numberFromEnv(value: string | undefined, fallback: number): number {
@@ -90,7 +96,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     env: mode,
     port: numberFromEnv(env.PORT, 8787),
-    host: env.HOST?.trim() || "127.0.0.1",
+    host: env.HOST?.trim() || (mode === "production" ? "0.0.0.0" : "127.0.0.1"),
     dataDir: resolve(env.DATA_DIR?.trim() || "./data"),
     jwtSecret,
     publicBaseUrl: (env.PUBLIC_BASE_URL?.trim() || "http://localhost:8787").replace(/\/$/, ""),
@@ -140,9 +146,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     },
     payment: {
       provider: stripeKey ? "stripe" : "disabled",
-      apiKey: stripeKey,
+      apiKey: "",
       webhookSecret: stripeWebhook,
       priceIds: { free: stripePriceFree, pro: stripePricePro },
+    },
+    redis: {
+      enabled: env.REDIS_URL !== undefined,
+      url: env.REDIS_URL ?? "",
+      password: env.REDIS_PASSWORD ?? "",
+      prefix: env.REDIS_PREFIX ?? "gir:",
     },
   };
 }

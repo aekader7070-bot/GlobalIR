@@ -353,13 +353,43 @@ export class Store {
     };
   }
 
-  getAllSentences(documentId: string): Sentence[] {
-    const chapterIds = this.getChapters(documentId).map((chapter) => chapter.id);
-    return chapterIds.flatMap((chapterId) => this.getSentences(chapterId));
-  }
-
   getDocumentDetail(documentId: string, userId: string): Record<string, unknown> {
     const document = this.getDocumentForUser(documentId, userId);
+
+    // Single query for all sentences of this document — avoids N queries (one per chapter).
+    const sentenceRows = this.db
+      .prepare("SELECT * FROM sentences WHERE document_id = ? ORDER BY chapter_id, idx")
+      .all(documentId) as Array<{
+      id: string;
+      idx: number;
+      text: string;
+      lang: Lang;
+      lang_override: number;
+      char_start: number;
+      char_end: number;
+      word_count: number;
+      chapter_id: string;
+    }>;
+
+    const sentencesByChapter = new Map<string, Sentence[]>();
+    for (const chapter of this.getChapters(documentId)) {
+      sentencesByChapter.set(chapter.id, []);
+    }
+    for (const row of sentenceRows) {
+      const key = row.chapter_id;
+      if (sentencesByChapter.has(key)) {
+        sentencesByChapter.get(key)!.push({
+          id: row.id,
+          index: row.idx,
+          text: row.text,
+          lang: row.lang,
+          charStart: row.char_start,
+          charEnd: row.char_end,
+          wordCount: row.word_count,
+        });
+      }
+    }
+
     const chapters = this.getChapters(documentId).map((chapter) => ({
       id: chapter.id,
       index: chapter.idx,
@@ -367,7 +397,7 @@ export class Store {
       text: chapter.text,
       charCount: chapter.char_count,
       wordCount: chapter.word_count,
-      sentences: this.getSentences(chapter.id),
+      sentences: sentencesByChapter.get(chapter.id) ?? [],
     }));
     return {
       id: document.id,

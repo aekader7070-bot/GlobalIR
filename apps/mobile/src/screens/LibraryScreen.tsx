@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../auth";
 import { api, type Collection, type DocumentListItem } from "../api";
@@ -34,6 +34,7 @@ export function LibraryScreen() {
   const [newCollection, setNewCollection] = useState("");
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadCollections = useCallback(async () => {
     try {
@@ -75,10 +76,20 @@ export function LibraryScreen() {
     void refreshProfile();
   }, [load, loadCollections, refreshProfile]);
 
+  useEffect(() => {
+    return () => {
+      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    };
+  }, []);
+
   const onSearch = useCallback(
     (text: string) => {
       setQuery(text);
-      void load(text);
+      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = setTimeout(() => {
+        void load(text);
+        searchTimerRef.current = null;
+      }, 250);
     },
     [load],
   );

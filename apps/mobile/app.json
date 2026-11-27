@@ -6,6 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "gir",
+    "entryPoint": "index.js",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,

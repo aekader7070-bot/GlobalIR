@@ -75,8 +75,7 @@ export function DocumentScreen() {
   }, [documentId]);
 
   useEffect(() => {
-    void load();
-    void loadSummary();
+    void Promise.all([load(), loadSummary()]).catch(() => undefined);
     return () => {
       if (speechActive.current) void Speech.stop();
     };
@@ -345,7 +344,18 @@ export function DocumentScreen() {
       />
       {loading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator />
+          <View style={[styles.summaryCardSkeleton, styles.summaryActions]}>
+            <View style={[styles.sectionTitleSkeleton, styles.summaryActions]} />
+            <View style={styles.summaryTextSkeleton} />
+            <View style={[styles.claimSkeleton, styles.summaryActions]} />
+            <View style={[styles.claimTextSkeleton, styles.summaryActions]} />
+          </View>
+          <View style={styles.summaryCardSkeleton}>
+            <Text style={styles.hint}>{t("loadingDocument")}</Text>
+          </View>
+          <View style={styles.summaryCardSkeleton}>
+            <Text style={styles.loadingHint}>{t("loadingChapters")}</Text>
+          </View>
         </View>
       ) : (
         <View style={styles.content}>
@@ -386,6 +396,67 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
   content: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+  skeleton: {
+    width: "100%",
+    height: 16,
+    borderRadius: 6,
+    backgroundColor: colors.border,
+    marginBottom: spacing.sm,
+  },
+  skeletonRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: spacing.sm,
+  },
+  skeletonRowText: {
+    width: "70%",
+    height: 14,
+    borderRadius: 4,
+    backgroundColor: colors.border,
+    marginRight: spacing.sm,
+  },
+  summaryCardSkeleton: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  summaryTextSkeleton: {
+    width: "100%",
+    height: 20,
+    borderRadius: 6,
+    backgroundColor: colors.border,
+    marginBottom: spacing.sm,
+  },
+  claimSkeleton: {
+    width: "100%",
+    height: 28,
+    borderRadius: 6,
+    backgroundColor: colors.border,
+    marginBottom: spacing.xs,
+  },
+  sectionTitleSkeleton: {
+    width: "40%",
+    height: 16,
+    borderRadius: 6,
+    backgroundColor: colors.border,
+    marginBottom: spacing.sm,
+  },
+  claimTextSkeleton: {
+    width: "80%",
+    height: 20,
+    borderRadius: 6,
+    backgroundColor: colors.border,
+    marginBottom: spacing.sm,
+  },
+  loadingHint: {
+    marginTop: spacing.lg,
+    fontSize: 13,
+    color: colors.muted,
+    alignItems: "center",
+  },
   summaryActions: { marginVertical: spacing.sm },
   summaryScroll: { maxHeight: 220, paddingHorizontal: spacing.lg },
   summaryCard: {

@@ -28,6 +28,7 @@ import { SummaryService } from "./summaries.js";
 import { CONSENT_SCOPES, CONSENT_VERSION, type ConsentScope } from "./consent.js";
 import { parseUpload } from "./import/index.js";
 import { parsePastedText } from "./import/text.js";
+import { getRedisClient } from "./redis.js";
 
 export { CONSENT_VERSION, CONSENT_SCOPES } from "./consent.js";
 
@@ -38,6 +39,7 @@ export interface AppDeps {
   summaryService: SummaryService;
   ttsConfigured: boolean;
   llmConfigured: boolean;
+  redis: ReturnType<typeof getRedisClient>;
   emailService?: import("./providers/email.js").EmailService;
   paymentService?: import("./services/payment.js").PaymentService;
   fetchArticle?: (url: string) => Promise<ParsedDocument>;
@@ -578,9 +580,20 @@ export function createApp(deps: AppDeps): Hono<Env> {
     return c.json({ url: session.url }, 201);
   });
 
-  app.get("/v1/usage", (c) => {
+  app.get("/v1/usage", async (c) => {
     const user = requireUser(c);
-    return c.json(store.quotaSnapshot(user));
+    const cacheKey = `usage:${user.id}`;
+    const cached = await deps.redis.get(cacheKey);
+    if (cached) {
+      try {
+        return c.json(JSON.parse(cached));
+      } catch {
+        return c.json({ monthlyQuotaMinutes: 60, usedMinutes: 0, reservedMinutes: 0, remainingMinutes: 60 });
+      }
+    }
+    const quota = store.quotaSnapshot(user);
+    await deps.redis.setex(cacheKey, 300, JSON.stringify(quota)); // 5 minute TTL
+    return c.json(quota);
   });
 
   app.post("/v1/tts/estimate", async (c) => {

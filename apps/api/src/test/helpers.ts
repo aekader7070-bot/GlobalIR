@@ -12,6 +12,7 @@ import { CircuitBreaker } from "../providers/circuit.js";
 import { JobRunner } from "../jobs.js";
 import { SummaryService } from "../summaries.js";
 import { createApp, type AppDeps } from "../app.js";
+import { getRedisClient } from "../redis.js";
 
 export function fakeAlignment(text: string): CharacterAlignment {
   const characters = [...text];
@@ -112,6 +113,7 @@ export function createTestContext(overrides: Partial<Config> = {}): TestContext 
     summaryService,
     ttsConfigured: true,
     llmConfigured: true,
+    redis: getRedisClient(config),
     fetchArticle: async (url) => {
       if (!/^https?:\/\//i.test(url)) {
         const { AppError } = await import("../errors.js");

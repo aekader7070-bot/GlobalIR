@@ -184,6 +184,7 @@ export class JobRunner {
       const directory = join(this.config.dataDir, "audio", job.user_id, job.document_id);
       const path = join(directory, `${job.chapter_id}.mp3`);
       await mkdir(dirname(path), { recursive: true });
+      // Use a writer for file output (testable, injectable).
       await writeFile(path, audio);
 
       const alignment: AudioAlignment = {
